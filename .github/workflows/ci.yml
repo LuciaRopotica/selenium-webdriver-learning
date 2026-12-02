@@ -2,11 +2,7 @@ name: Selenium Tests
 
 on:
   push:
-    branches:
-      - main
   pull_request:
-    branches:
-      - main
 
 jobs:
   test:
@@ -22,10 +18,18 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Build and run tests
-        run: mvn clean test
+      - name: Cache Maven packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2
+          key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-m2
 
-      - name: Upload Surefire Reports
+      - name: Install dependencies and run tests
+        run: mvn test
+
+      - name: Upload Surefire reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
